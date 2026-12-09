@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// When creating a new running time entry, use DurationRunning as the duration.
+// DurationRunning is the duration to create a running time entry with.
 const DurationRunning = -time.Second
 
 const (
@@ -33,6 +33,8 @@ func init() {
 	}
 }
 
+// ListTimeEntriesInRange lists the time entries that start between start and end, with their metadata and sharing
+// details.
 func (c *Client) ListTimeEntriesInRange(ctx context.Context, start, end time.Time) (TimeEntries, error) {
 	return c.ListTimeEntries(ctx, &ListTimeEntriesParams{
 		StartDate:      start,
