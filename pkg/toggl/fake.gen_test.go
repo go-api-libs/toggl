@@ -11,9 +11,11 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/civil"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/server"
 )
 
 // TestFake_Unimplemented calls each operation through the server of a fake that implements none: the server must read
@@ -40,7 +42,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("GetMe", func(t *testing.T) {
-		_, err := c.GetMe(t.Context(), nil)
+		_, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: true})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -75,7 +77,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("ListTimeEntries", func(t *testing.T) {
-		_, err := c.ListTimeEntries(t.Context(), nil)
+		_, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: true, IncludeSharing: true})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -166,7 +168,7 @@ func TestFake_Answered(t *testing.T) {
 	}
 
 	t.Run("GetMe", func(t *testing.T) {
-		if _, err := c.GetMe(t.Context(), nil); err != nil {
+		if _, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: true}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -196,7 +198,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("ListTimeEntries", func(t *testing.T) {
-		if _, err := c.ListTimeEntries(t.Context(), nil); err != nil {
+		if _, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: true, IncludeSharing: true}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -218,4 +220,163 @@ func TestFake_Answered(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+}
+
+// TestFake_BadRequest sends each parameter the server parses a value it cannot read, every other one valid: the
+// server must refuse the request before the fake is asked.
+func TestFake_BadRequest(t *testing.T) {
+	mux := http.NewServeMux()
+	RegisterService(UnimplementedService{}, mux, "/api/v9")
+
+	t.Run("GetMe/with_related_data", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me?with_related_data=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("CreateTimeEntry/workspace_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("POST", "/api/v9/workspaces/x/time_entries", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("UpdateTimeEntry/workspace_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("PUT", "/api/v9/workspaces/x/time_entries/1", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("UpdateTimeEntry/time_entry_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("PUT", "/api/v9/workspaces/1/time_entries/x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("StopTimeEntry/workspace_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("PATCH", "/api/v9/workspaces/x/time_entries/1/stop", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("StopTimeEntry/time_entry_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("PATCH", "/api/v9/workspaces/1/time_entries/x/stop", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/since", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?since=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/before", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?before=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/start_date", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?start_date=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/end_date", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?end_date=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/meta", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?meta=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListTimeEntries/include_sharing", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries?include_sharing=x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("GetOrganization/organization_id", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/organizations/x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+}
+
+// failing answers GetCurrentTimeEntry with the error it holds.
+type failing struct {
+	UnimplementedService
+
+	err error
+}
+
+func (f failing) GetCurrentTimeEntry(context.Context) (*TimeEntry, error) {
+	return nil, f.err
+}
+
+// TestFake_Errors checks how the server writes what an operation fails with: a server.Reply as it is, with its body or
+// none, a server.Error with its code, and any other error as 500 Internal Server Error.
+func TestFake_Errors(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want int
+	}{
+		{&server.Reply{Code: http.StatusTeapot}, http.StatusTeapot},
+		{&server.Reply{Code: http.StatusConflict, Body: map[string]string{"reason": "busy"}}, http.StatusConflict},
+		{server.NewError(http.StatusForbidden, errors.New("not yours")), http.StatusForbidden},
+		{errors.New("broken"), http.StatusInternalServerError},
+	} {
+		mux := http.NewServeMux()
+		RegisterService(failing{err: tc.err}, mux, "/api/v9")
+
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries/current", nil))
+
+		if rec.Code != tc.want {
+			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)
+		}
+	}
 }
