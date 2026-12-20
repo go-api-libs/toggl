@@ -212,7 +212,7 @@ func (c *Client) CreateTimeEntry(ctx context.Context, workspaceID int, body NewT
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -324,7 +324,7 @@ func (c *Client) UpdateTimeEntry(ctx context.Context, workspaceID int, timeEntry
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -541,7 +541,7 @@ func (c *Client) CreateOrganization(ctx context.Context, body NewOrganization) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)

@@ -356,7 +356,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 	}
 }
 
-// parseGetMeArgs reads the path and query parameters of GetMe from req.
+// parseGetMeArgs reads the parameters of GetMe from req.
 func parseGetMeArgs(req *http.Request) (params GetMeParams, err error) {
 	query := req.URL.Query()
 
@@ -371,7 +371,7 @@ func parseGetMeArgs(req *http.Request) (params GetMeParams, err error) {
 	return params, nil
 }
 
-// parseCreateTimeEntryArgs reads the path and query parameters of CreateTimeEntry from req.
+// parseCreateTimeEntryArgs reads the parameters of CreateTimeEntry from req.
 func parseCreateTimeEntryArgs(req *http.Request) (workspaceID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("workspace_id"))
@@ -385,7 +385,7 @@ func parseCreateTimeEntryArgs(req *http.Request) (workspaceID int, err error) {
 	return workspaceID, nil
 }
 
-// parseUpdateTimeEntryArgs reads the path and query parameters of UpdateTimeEntry from req.
+// parseUpdateTimeEntryArgs reads the parameters of UpdateTimeEntry from req.
 func parseUpdateTimeEntryArgs(req *http.Request) (workspaceID int, timeEntryID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("workspace_id"))
@@ -408,7 +408,7 @@ func parseUpdateTimeEntryArgs(req *http.Request) (workspaceID int, timeEntryID i
 	return workspaceID, timeEntryID, nil
 }
 
-// parseStopTimeEntryArgs reads the path and query parameters of StopTimeEntry from req.
+// parseStopTimeEntryArgs reads the parameters of StopTimeEntry from req.
 func parseStopTimeEntryArgs(req *http.Request) (workspaceID int, timeEntryID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("workspace_id"))
@@ -431,7 +431,7 @@ func parseStopTimeEntryArgs(req *http.Request) (workspaceID int, timeEntryID int
 	return workspaceID, timeEntryID, nil
 }
 
-// parseListTimeEntriesArgs reads the path and query parameters of ListTimeEntries from req.
+// parseListTimeEntriesArgs reads the parameters of ListTimeEntries from req.
 func parseListTimeEntriesArgs(req *http.Request) (params ListTimeEntriesParams, err error) {
 	query := req.URL.Query()
 
@@ -491,7 +491,7 @@ func parseListTimeEntriesArgs(req *http.Request) (params ListTimeEntriesParams, 
 	return params, nil
 }
 
-// parseGetOrganizationArgs reads the path and query parameters of GetOrganization from req.
+// parseGetOrganizationArgs reads the parameters of GetOrganization from req.
 func parseGetOrganizationArgs(req *http.Request) (organizationID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("organization_id"))

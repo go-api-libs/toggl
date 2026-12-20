@@ -12,6 +12,7 @@ import (
 
 	"cloud.google.com/go/civil"
 	"github.com/MarkRosemaker/jsonutil"
+	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/types"
 )
 
@@ -33,6 +34,15 @@ var jsonOpts = json.JoinOptions(
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
+
+// jsonOptsRequest is jsonOpts for a request body.
+// It fails on a value of an enum the specification does not list, so that the API never sees one.
+var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(jsonutil.URLMarshal),
+	json.MarshalToFunc(jsonutil.DurationMarshalIntSeconds),
+	json.MarshalToFunc(jsonutil.DateMarshalZeroAsNull),
+	json.MarshalToFunc(api.KnownEnum[TagAction]),
+)))
 
 // GetMeParams holds the query parameters for GetMe.
 type GetMeParams struct {

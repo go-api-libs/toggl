@@ -346,14 +346,14 @@ func TestFake_BadRequest(t *testing.T) {
 	})
 }
 
-// failing answers GetCurrentTimeEntry with the error it holds.
+// failing answers GetMe with the error it holds.
 type failing struct {
 	UnimplementedService
 
 	err error
 }
 
-func (f failing) GetCurrentTimeEntry(context.Context) (*TimeEntry, error) {
+func (f failing) GetMe(context.Context, *GetMeParams) (*UserWithRelated, error) {
 	return nil, f.err
 }
 
@@ -373,7 +373,7 @@ func TestFake_Errors(t *testing.T) {
 		RegisterService(failing{err: tc.err}, mux, "/api/v9")
 
 		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me/time_entries/current", nil))
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v9/me", nil))
 
 		if rec.Code != tc.want {
 			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)
