@@ -15,7 +15,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -188,8 +187,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetMe(t.Context(), nil); err == nil || !strings.Contains(err.Error(), "GetMe: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetMe(t.Context(), nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnauthorized {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})

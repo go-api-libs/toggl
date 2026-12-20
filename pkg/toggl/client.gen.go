@@ -171,7 +171,7 @@ func (c *Client) GetMe(ctx context.Context, params *GetMeParams) (*UserWithRelat
 		}
 	case http.StatusUnauthorized:
 		// User is unauthorized to use the API
-		return nil, fmt.Errorf("GetMe: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusPaymentRequired:
 		// Payment Required
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
