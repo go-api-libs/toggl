@@ -21,6 +21,7 @@ import (
 
 	"github.com/MarkRosemaker/cassette"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Toggl API"
@@ -195,25 +196,22 @@ func (c *Client) GetMe(ctx context.Context, params *GetMeParams) (*UserWithRelat
 //	POST /workspaces/{workspace_id}/time_entries
 func (c *Client) CreateTimeEntry(ctx context.Context, workspaceID int, body NewTimeEntry) (*TimeEntry, error) {
 	u := c.baseURL.JoinPath("workspaces", strconv.Itoa(workspaceID), "time_entries")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -307,25 +305,22 @@ func (c *Client) GetCurrentTimeEntry(ctx context.Context) (*TimeEntry, error) {
 //	PUT /workspaces/{workspace_id}/time_entries/{time_entry_id}
 func (c *Client) UpdateTimeEntry(ctx context.Context, workspaceID int, timeEntryID int, body TimeEntryUpdate) (*TimeEntry, error) {
 	u := c.baseURL.JoinPath("workspaces", strconv.Itoa(workspaceID), "time_entries", strconv.Itoa(timeEntryID))
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPut,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPut,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -524,25 +519,22 @@ func (c *Client) ListTimeEntries(ctx context.Context, params *ListTimeEntriesPar
 //	POST /organizations
 func (c *Client) CreateOrganization(ctx context.Context, body NewOrganization) (*SimpleOrganization, error) {
 	u := c.baseURL.JoinPath("organizations")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
