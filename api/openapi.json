@@ -470,7 +470,6 @@
           "pricing_plan_id": {
             "description": "Organization plan ID",
             "type": "integer",
-            "minimum": 1,
             "example": 0
           },
           "created_at": {
