@@ -177,7 +177,7 @@ type Organization struct {
 	// The subscription plan is an enterprise plan
 	PricingPlanEnterprise bool `json:"pricing_plan_enterprise"`
 	// How far back free workspaces in this org can access data.
-	MaxDataRetentionDays *int `json:"max_data_retention_days,omitzero"`
+	MaxDataRetentionDays int `json:"max_data_retention_days,omitzero"`
 }
 
 // Organizations defines a model
@@ -207,7 +207,7 @@ type Project struct {
 	// Whether estimates are based on task hours, premium feature
 	AutoEstimates bool `json:"auto_estimates"`
 	// RecurringPeriod
-	CurrentPeriod *EventMetadata `json:"current_period,omitzero"`
+	CurrentPeriod EventMetadata `json:"current_period,omitzero"`
 	// End date
 	EndDate civil.Date `json:"end_date,omitzero"`
 	// Estimated hours
@@ -227,23 +227,23 @@ type Project struct {
 	ActualHours int `json:"actual_hours"`
 	// Actual seconds
 	ActualSeconds     int        `json:"actual_seconds"`
-	TasksCount        *struct{}  `json:"tasks_count,omitzero"`
+	TasksCount        struct{}   `json:"tasks_count,omitzero"`
 	CanTrackTime      bool       `json:"can_track_time"`
 	StartDate         civil.Date `json:"start_date"`
 	Status            string     `json:"status"`
 	WorkspaceIDLegacy int        `json:"wid"`
 	// Client ID legacy field
-	Cid      int   `json:"cid"`
-	IsShared *bool `json:"is_shared,omitzero"`
-	Pinned   bool  `json:"pinned"`
+	Cid      int  `json:"cid"`
+	IsShared bool `json:"is_shared,omitzero"`
+	Pinned   bool `json:"pinned"`
 	// The external ID of the linked entity in the external system (e.g. JIRA/SalesForce)
 	IntegrationExtID IntegrationExtID `json:"integration_ext_id,omitzero"`
 	// The external type of the linked entity in the external system (e.g. JIRA/SalesForce)
 	IntegrationExtType IntegrationExtType `json:"integration_ext_type,omitzero"`
 	// The provider (e.g. JIRA/SalesForce) that has an entity linked to this Toggl Track entity
 	IntegrationProvider      IntegrationProvider `json:"integration_provider,omitzero"`
-	WorkspaceDefaultCurrency *struct{}           `json:"workspace_default_currency,omitzero"`
-	TotalCount               *int                `json:"total_count,omitzero"`
+	WorkspaceDefaultCurrency struct{}            `json:"workspace_default_currency,omitzero"`
+	TotalCount               int                 `json:"total_count,omitzero"`
 	ClientName               string              `json:"client_name,omitzero"`
 }
 
@@ -316,8 +316,8 @@ type TimeEntry struct {
 	ClientName        string    `json:"client_name,omitzero"`
 	ProjectName       string    `json:"project_name,omitzero"`
 	ProjectColor      string    `json:"project_color,omitzero"`
-	ProjectActive     *bool     `json:"project_active,omitzero"`
-	ProjectBillable   *bool     `json:"project_billable,omitzero"`
+	ProjectActive     bool      `json:"project_active,omitzero"`
+	ProjectBillable   bool      `json:"project_billable,omitzero"`
 	UserName          string    `json:"user_name,omitzero"`
 	UserAvatarURL     url.URL   `json:"user_avatar_url,omitzero"`
 	// The external ID of the linked entity in the external system (e.g. JIRA/SalesForce)
@@ -395,7 +395,7 @@ type UserWithRelated struct {
 	// Projects, null if with_related_data was not set to true or if the user does not have any projects
 	Projects      Projects   `json:"projects,omitzero"`
 	Workspaces    Workspaces `json:"workspaces,omitzero"`
-	TwoFaEnabled  *bool      `json:"2fa_enabled,omitzero"`
+	TwoFaEnabled  bool       `json:"2fa_enabled,omitzero"`
 	UserAccountID int        `json:"user_account_id,omitzero"`
 }
 
@@ -422,7 +422,7 @@ type WorkClient struct {
 	Notes               string              `json:"notes,omitzero"`
 	// List of authorization permissions for this client.
 	Permissions string `json:"permissions,omitzero"`
-	TotalCount  *int   `json:"total_count,omitzero"`
+	TotalCount  int    `json:"total_count,omitzero"`
 }
 
 // Workspace defines a model
@@ -441,7 +441,7 @@ type Workspace struct {
 	DefaultCurrency             string    `json:"default_currency"`
 	OnlyAdminsMayCreateProjects bool      `json:"only_admins_may_create_projects"`
 	OnlyAdminsMayCreateTags     bool      `json:"only_admins_may_create_tags"`
-	OnlyAdminsSeeBillableRates  *bool     `json:"only_admins_see_billable_rates,omitzero"`
+	OnlyAdminsSeeBillableRates  bool      `json:"only_admins_see_billable_rates,omitzero"`
 	OnlyAdminsSeeTeamDashboard  bool      `json:"only_admins_see_team_dashboard"`
 	ProjectsBillableByDefault   bool      `json:"projects_billable_by_default"`
 	ProjectsPrivateByDefault    bool      `json:"projects_private_by_default"`
@@ -460,9 +460,9 @@ type Workspace struct {
 	Subscription                struct{}  `json:"subscription"`
 	HideStartEndTimes           bool      `json:"hide_start_end_times"`
 	WorkingHoursInMinutes       struct{}  `json:"working_hours_in_minutes"`
-	DisableTimesheetView        *bool     `json:"disable_timesheet_view,omitzero"`
-	DisableApprovals            *bool     `json:"disable_approvals,omitzero"`
-	DisableExpenses             *bool     `json:"disable_expenses,omitzero"`
+	DisableTimesheetView        bool      `json:"disable_timesheet_view,omitzero"`
+	DisableApprovals            bool      `json:"disable_approvals,omitzero"`
+	DisableExpenses             bool      `json:"disable_expenses,omitzero"`
 }
 
 // Workspaces defines a model
