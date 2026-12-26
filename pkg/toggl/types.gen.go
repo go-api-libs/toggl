@@ -72,6 +72,16 @@ type APIErrorString string
 // Clients defines a model
 type Clients []WorkClient
 
+// A user a time entry is shared with, and whether they accepted.
+type EntryShare struct {
+	Accepted bool   `json:"accepted,omitzero"`
+	UserID   int    `json:"user_id,omitzero"`
+	UserName string `json:"user_name,omitzero"`
+}
+
+// Indicates who the time entry has been shared with
+type EntryShares []EntryShare
+
 // ErrorMessage defines a model
 type ErrorMessage string
 
@@ -160,14 +170,14 @@ type Organization struct {
 	// Is true when the organization option is_multi_workspace_enabled is set
 	IsMultiWorkspaceEnabled bool `json:"is_multi_workspace_enabled"`
 	// Whether the organization is currently suspended
-	SuspendedAt struct{} `json:"suspended_at"`
+	SuspendedAt string `json:"suspended_at"`
 	// Number of organization users
 	UserCount int       `json:"user_count"`
 	TrialInfo TrialInfo `json:"trial_info"`
 	IsUnified bool      `json:"is_unified"`
 	// Maximum number of workspaces allowed for the organization
-	MaxWorkspaces int    `json:"max_workspaces"`
-	Permissions   string `json:"permissions"`
+	MaxWorkspaces int      `json:"max_workspaces"`
+	Permissions   []string `json:"permissions"`
 	// Whether the requester is an admin of the organization
 	Admin bool `json:"admin"`
 	// Whether the requester is a the owner of the organization
@@ -202,8 +212,8 @@ type Project struct {
 	// Color
 	Color string `json:"color"`
 	// Whether the project is billable, premium feature
-	Billable bool     `json:"billable"`
-	Template struct{} `json:"template"`
+	Billable bool `json:"billable"`
+	Template bool `json:"template"`
 	// Whether estimates are based on task hours, premium feature
 	AutoEstimates bool `json:"auto_estimates"`
 	// RecurringPeriod
@@ -213,14 +223,14 @@ type Project struct {
 	// Estimated hours
 	EstimatedHours int `json:"estimated_hours"`
 	// Estimated seconds
-	EstimatedSeconds int      `json:"estimated_seconds"`
-	Rate             struct{} `json:"rate"`
-	RateLastUpdated  struct{} `json:"rate_last_updated"`
+	EstimatedSeconds int     `json:"estimated_seconds"`
+	Rate             float64 `json:"rate"`
+	RateLastUpdated  string  `json:"rate_last_updated"`
 	// Currency, premium feature
-	Currency            string   `json:"currency"`
-	Recurring           bool     `json:"recurring"`
-	TemplateID          struct{} `json:"template_id"`
-	RecurringParameters struct{} `json:"recurring_parameters"`
+	Currency            string           `json:"currency"`
+	Recurring           bool             `json:"recurring"`
+	TemplateID          int              `json:"template_id"`
+	RecurringParameters RecurringPeriods `json:"recurring_parameters"`
 	// Fixed fee, premium feature
 	FixedFee float64 `json:"fixed_fee"`
 	// Actual hours
@@ -242,7 +252,7 @@ type Project struct {
 	IntegrationExtType IntegrationExtType `json:"integration_ext_type,omitzero"`
 	// The provider (e.g. JIRA/SalesForce) that has an entity linked to this Toggl Track entity
 	IntegrationProvider      IntegrationProvider `json:"integration_provider,omitzero"`
-	WorkspaceDefaultCurrency struct{}            `json:"workspace_default_currency,omitzero"`
+	WorkspaceDefaultCurrency string              `json:"workspace_default_currency,omitzero"`
 	TotalCount               int                 `json:"total_count,omitzero"`
 	ClientName               string              `json:"client_name,omitzero"`
 }
@@ -250,13 +260,32 @@ type Project struct {
 // Projects defines a model
 type Projects []Project
 
+// When a recurring project starts anew.
+type RecurringPeriod struct {
+	// Custom period, used when "period" field is "custom"
+	CustomPeriod int `json:"custom_period,omitzero"`
+	// Estimated seconds
+	EstimatedSeconds int `json:"estimated_seconds,omitzero"`
+	// Recurring end date
+	ParameterEndDate string `json:"parameter_end_date,omitzero"`
+	// Recurring start date
+	ParameterStartDate string `json:"parameter_start_date,omitzero"`
+	// Period
+	Period string `json:"period,omitzero"`
+	// Project start date
+	ProjectStartDate string `json:"project_start_date,omitzero"`
+}
+
+// RecurringPeriods defines a model
+type RecurringPeriods []RecurringPeriod
+
 // SimpleOrganization defines a model
 type SimpleOrganization struct {
-	ID            int    `json:"id"`
-	Name          string `json:"name"`
-	Permissions   string `json:"permissions,omitzero"`
-	WorkspaceID   int    `json:"workspace_id"`
-	WorkspaceName string `json:"workspace_name"`
+	ID            int      `json:"id"`
+	Name          string   `json:"name"`
+	Permissions   []string `json:"permissions,omitzero"`
+	WorkspaceID   int      `json:"workspace_id"`
+	WorkspaceName string   `json:"workspace_name"`
 }
 
 // Tag defines a model
@@ -294,17 +323,19 @@ type TimeEntries []TimeEntry
 
 // TimeEntry defines a model
 type TimeEntry struct {
-	ID          int           `json:"id"`
-	WorkspaceID int           `json:"workspace_id"`
-	ProjectID   int           `json:"project_id"`
-	TaskID      struct{}      `json:"task_id"`
+	ID          int `json:"id"`
+	WorkspaceID int `json:"workspace_id"`
+	ProjectID   int `json:"project_id"`
+	// Task ID. Can be null if task was not provided or project was later deleted
+	TaskID      int           `json:"task_id"`
 	Billable    bool          `json:"billable"`
 	Start       time.Time     `json:"start"`
 	Stop        time.Time     `json:"stop"`
 	Duration    time.Duration `json:"duration"`
 	Description string        `json:"description"`
 	Tags        []string      `json:"tags"`
-	TagIDs      []string      `json:"tag_ids"`
+	// Tag IDs, null if tags were not provided or were later deleted
+	TagIDs []int `json:"tag_ids"`
 	// Deprecated: Used to create a time entry with a duration but without a stop time. This parameter can be ignored.
 	DurationOnly      bool      `json:"duronly"`
 	At                time.Time `json:"at"`
@@ -326,6 +357,18 @@ type TimeEntry struct {
 	IntegrationExtType IntegrationExtType `json:"integration_ext_type,omitzero"`
 	// The provider (e.g. JIRA/SalesForce) that has an entity linked to this Toggl Track entity
 	IntegrationProvider IntegrationProvider `json:"integration_provider,omitzero"`
+	// The ID of the project's client.
+	ClientID   int    `json:"client_id,omitzero"`
+	TaskName   string `json:"task_name,omitzero"`
+	TaskActive bool   `json:"task_active,omitzero"`
+	// Task ID, legacy field
+	Tid int `json:"tid,omitzero"`
+	// Work expenses
+	ExpenseIDs []int `json:"expense_ids,omitzero"`
+	// Permission list
+	Permissions []string `json:"permissions,omitzero"`
+	// Indicates who the time entry has been shared with
+	SharedWith EntryShares `json:"shared_with,omitzero"`
 }
 
 // The fields of a time entry to change; those left out keep their value.
@@ -361,8 +404,8 @@ type TrialInfo struct {
 	// What was the previous plan before the trial
 	LastPricingPlanID int `json:"last_pricing_plan_id"`
 	// True, if neither the organization nor the owner has never had a trial before
-	CanHaveTrial bool     `json:"can_have_trial"`
-	TrialPlanID  struct{} `json:"trial_plan_id"`
+	CanHaveTrial bool `json:"can_have_trial"`
+	TrialPlanID  int  `json:"trial_plan_id"`
 }
 
 // UserWithRelated defines a model
@@ -378,7 +421,7 @@ type UserWithRelated struct {
 	ImageURL           url.URL     `json:"image_url"`
 	CreatedAt          time.Time   `json:"created_at"`
 	UpdatedAt          time.Time   `json:"updated_at"`
-	OpenidEmail        struct{}    `json:"openid_email"`
+	OpenidEmail        string      `json:"openid_email"`
 	OpenidEnabled      bool        `json:"openid_enabled"`
 	CountryID          int         `json:"country_id"`
 	HasPassword        bool        `json:"has_password"`
@@ -421,8 +464,8 @@ type WorkClient struct {
 	IntegrationProvider IntegrationProvider `json:"integration_provider,omitzero"`
 	Notes               string              `json:"notes,omitzero"`
 	// List of authorization permissions for this client.
-	Permissions string `json:"permissions,omitzero"`
-	TotalCount  int    `json:"total_count,omitzero"`
+	Permissions []string `json:"permissions,omitzero"`
+	TotalCount  int      `json:"total_count,omitzero"`
 }
 
 // Workspace defines a model
@@ -436,8 +479,8 @@ type Workspace struct {
 	Role                        string    `json:"role"`
 	SuspendedAt                 string    `json:"suspended_at"`
 	ServerDeletedAt             struct{}  `json:"server_deleted_at"`
-	DefaultHourlyRate           struct{}  `json:"default_hourly_rate"`
-	RateLastUpdated             struct{}  `json:"rate_last_updated"`
+	DefaultHourlyRate           float64   `json:"default_hourly_rate"`
+	RateLastUpdated             string    `json:"rate_last_updated"`
 	DefaultCurrency             string    `json:"default_currency"`
 	OnlyAdminsMayCreateProjects bool      `json:"only_admins_may_create_projects"`
 	OnlyAdminsMayCreateTags     bool      `json:"only_admins_may_create_tags"`
@@ -459,7 +502,7 @@ type Workspace struct {
 	CsvUpload                   struct{}  `json:"csv_upload"`
 	Subscription                struct{}  `json:"subscription"`
 	HideStartEndTimes           bool      `json:"hide_start_end_times"`
-	WorkingHoursInMinutes       struct{}  `json:"working_hours_in_minutes"`
+	WorkingHoursInMinutes       int       `json:"working_hours_in_minutes"`
 	DisableTimesheetView        bool      `json:"disable_timesheet_view,omitzero"`
 	DisableApprovals            bool      `json:"disable_approvals,omitzero"`
 	DisableExpenses             bool      `json:"disable_expenses,omitzero"`
