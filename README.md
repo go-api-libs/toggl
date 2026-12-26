@@ -3,7 +3,16 @@
 
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-blue)](./api/openapi.json) [![Go Reference](https://pkg.go.dev/badge/github.com/go-api-libs/toggl.svg)](https://pkg.go.dev/github.com/go-api-libs/toggl) ![Code Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-The Toggl API allows developers to interact with Toggl's time tracking service programmatically. It provides endpoints for managing time entries, projects, clients, tags, and user information. With this API, you can automate time tracking, generate detailed reports, and integrate Toggl with other tools and services.
+<h3 align="center">A Go client for the Toggl Track API</h3>
+
+The Toggl API allows developers to interact with Toggl's time tracking service programmatically. This library covers the time entries, the user with their projects, clients, tags and workspaces, and the organizations. With this API, you can automate time tracking and integrate Toggl with other tools and services.
+
+## Features
+
+- **Time entries**: create, update and stop one, get the one running, and list them, also by `ListTimeEntriesInRange`.
+- **The user**, with their projects, clients, tags and workspaces in one call, and **organizations**.
+- **Errors**: `errors.Is(err, toggl.ErrTimeEntryAlreadyStopped)` tells a stop that came too late from other errors.
+- **A fake for tests**: package `toggltest` starts a server that answers as your test says, and a client that calls it.
 
 ## Usage
 
@@ -13,6 +22,13 @@ To install the library, use the following command:
 go get github.com/go-api-libs/toggl/pkg/toggl
 ```
 
+The client reads your API token, found at the bottom of your [profile page](https://track.toggl.com/profile), from
+`TOGGL_TOKEN`. It takes a username and password instead from `TOGGL_API_USERNAME` and `TOGGL_API_PASSWORD`, or either with
+`toggl.WithBasic`: a token goes in as the username, with `api_token` as the password. The token gives full access to the
+account.
+
+With `toggl.WithDebugFile("toggl.json")`, a response the client cannot decode is decoded as far as possible and added to
+that file, its credentials masked, for the specification to learn from.
 
 ### Example 1: Return Current User
 
@@ -21,26 +37,26 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	userWithRelated, err := c.GetMe(ctx, &toggl.GetMeParams{WithRelatedData: true})
 	if err != nil {
 		panic(err)
 	}
 
-	// Use userWithRelated object
+	fmt.Println(userWithRelated.Fullname)
 }
-
 ```
 
 ### Example 2: Create a time entry
@@ -50,30 +66,33 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
+	"time"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	timeEntry, err := c.CreateTimeEntry(ctx, 2230580, toggl.NewTimeEntry{
 		CreatedWith: "github.com/go-api-libs/toggl",
-		Start:       mustParseTime("2024-12-15T21:17:59.593648+01:00"),
+		Description: "Writing",
+		Start:       time.Now(),
+		Duration:    toggl.DurationRunning,
 		WorkspaceID: 2230580,
 	})
 	if err != nil {
 		panic(err)
 	}
 
-	// Use timeEntry object
+	fmt.Println(timeEntry.ID)
 }
-
 ```
 
 ### Example 3: Get current time entry
@@ -83,26 +102,26 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	timeEntry, err := c.GetCurrentTimeEntry(ctx)
 	if err != nil {
 		panic(err)
 	}
 
-	// Use timeEntry object
+	fmt.Println(timeEntry.Description)
 }
-
 ```
 
 ### Example 4: Stop an existing time entry
@@ -112,26 +131,26 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	timeEntry, err := c.StopTimeEntry(ctx, 2230580, 3730303299)
 	if err != nil {
 		panic(err)
 	}
 
-	// Use timeEntry object
+	fmt.Println(timeEntry.Duration)
 }
-
 ```
 
 ### Example 5: List time entries
@@ -141,33 +160,34 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
+	"time"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	timeEntries, err := c.ListTimeEntries(ctx, &toggl.ListTimeEntriesParams{
-		Before:         mustParseTime("2024-12-16T03:25:20+01:00"),
-		EndDate:        mustParseTime("2024-12-16T03:25:20+01:00"),
+		StartDate:      time.Now().AddDate(0, 0, -7),
+		EndDate:        time.Now(),
 		IncludeSharing: true,
 		Meta:           true,
-		Since:          1734304527,
-		StartDate:      mustParseTime("2024-12-16T03:25:20+01:00"),
 	})
 	if err != nil {
 		panic(err)
 	}
 
-	// Use timeEntries slice
+	for _, e := range timeEntries {
+		fmt.Println(e.Start, e.Duration, e.Description)
+	}
 }
-
 ```
 
 ### Example 6: Create a new organization
@@ -177,18 +197,19 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	simpleOrganization, err := c.CreateOrganization(ctx, toggl.NewOrganization{
 		Name:          "Your Organization",
 		WorkspaceName: "Your Workspace",
@@ -197,9 +218,8 @@ func main() {
 		panic(err)
 	}
 
-	// Use simpleOrganization object
+	fmt.Println(simpleOrganization.ID)
 }
-
 ```
 
 ### Example 7: List my organizations
@@ -209,26 +229,28 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	organizations, err := c.ListOrganizations(ctx)
 	if err != nil {
 		panic(err)
 	}
 
-	// Use organizations slice
+	for _, o := range organizations {
+		fmt.Println(o.ID, o.Name)
+	}
 }
-
 ```
 
 ### Example 8: Get organization data
@@ -238,31 +260,32 @@ package main
 
 import (
 	"context"
-	"os"
+	"fmt"
 
 	"github.com/go-api-libs/toggl/pkg/toggl"
 )
 
 func main() {
-	c, err := toggl.NewClient("myUsername", os.Getenv("TOGGL_PASSWORD"))
+	c, err := toggl.NewClient()
 	if err != nil {
 		panic(err)
 	}
 
 	ctx := context.Background()
+
 	organization, err := c.GetOrganization(ctx, 9011051)
 	if err != nil {
 		panic(err)
 	}
 
-	// Use organization object
+	fmt.Println(organization.Name)
 }
-
 ```
 
 ## Additional Information
 
 - [**Go Reference**](https://pkg.go.dev/github.com/go-api-libs/toggl): API documentation.
+- [**Roadmap**](docs/roadmap.md): what is planned and not yet done.
 - [**API documentation**](https://engineering.toggl.com/docs/): The official API documentation.
 - [**OpenAPI Specification**](./api/openapi.json): The OpenAPI 3.1.0 specification.
 

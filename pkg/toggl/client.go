@@ -19,7 +19,7 @@ func init() {
 	// You can find your API token at the bottom of the [profile page].
 	//
 	// [profile page]: https://track.toggl.com/profile
-	token := os.Getenv("TOGGL_TOKEN")
+	token := os.Getenv(keyToken)
 	if token == "" || os.Getenv(keyUserName) != "" || os.Getenv(keyPassword) != "" {
 		return
 	}

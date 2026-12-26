@@ -1,0 +1,4 @@
+- **Time entries**: create, update and stop one, get the one running, and list them, also by `ListTimeEntriesInRange`.
+- **The user**, with their projects, clients, tags and workspaces in one call, and **organizations**.
+- **Errors**: `errors.Is(err, toggl.ErrTimeEntryAlreadyStopped)` tells a stop that came too late from other errors.
+- **A fake for tests**: package `toggltest` starts a server that answers as your test says, and a client that calls it.

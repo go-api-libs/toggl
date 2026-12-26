@@ -3,6 +3,7 @@ package toggl
 // ErrTimeEntryAlreadyStopped is the error the API returns for stopping a time entry that is already stopped.
 var ErrTimeEntryAlreadyStopped = new(APIErrorString("Time entry already stopped"))
 
+// Error is the message as the API sent it.
 func (s *APIErrorString) Error() string {
 	return string(*s)
 }

@@ -271,6 +271,28 @@
           }
         ]
       },
+      "EntryShare": {
+        "description": "A user a time entry is shared with, and whether they accepted.",
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "user_name": {
+            "type": "string"
+          }
+        }
+      },
+      "EntryShares": {
+        "description": "Indicates who the time entry has been shared with",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/EntryShare"
+        }
+      },
       "ErrorMessage": {
         "type": "string"
       },
@@ -494,7 +516,10 @@
           },
           "suspended_at": {
             "description": "Whether the organization is currently suspended",
-            "type": "object"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "user_count": {
             "description": "Number of organization users",
@@ -514,7 +539,13 @@
             "example": 20
           },
           "permissions": {
-            "type": "string"
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "admin": {
             "description": "Whether the requester is an admin of the organization",
@@ -719,7 +750,7 @@
           },
           "template": {
             "type": [
-              "object",
+              "boolean",
               "null"
             ]
           },
@@ -755,13 +786,13 @@
           },
           "rate": {
             "type": [
-              "object",
+              "number",
               "null"
             ]
           },
           "rate_last_updated": {
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
@@ -778,15 +809,12 @@
           },
           "template_id": {
             "type": [
-              "object",
+              "integer",
               "null"
             ]
           },
           "recurring_parameters": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "$ref": "#/components/schemas/RecurringPeriods"
           },
           "fixed_fee": {
             "description": "Fixed fee, premium feature",
@@ -862,7 +890,7 @@
           },
           "workspace_default_currency": {
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
@@ -1055,6 +1083,48 @@
           }
         ]
       },
+      "RecurringPeriod": {
+        "description": "When a recurring project starts anew.",
+        "type": "object",
+        "properties": {
+          "custom_period": {
+            "description": "Custom period, used when \"period\" field is \"custom\"",
+            "type": "integer"
+          },
+          "estimated_seconds": {
+            "description": "Estimated seconds",
+            "type": "integer"
+          },
+          "parameter_end_date": {
+            "description": "Recurring end date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parameter_start_date": {
+            "description": "Recurring start date",
+            "type": "string"
+          },
+          "period": {
+            "description": "Period",
+            "type": "string"
+          },
+          "project_start_date": {
+            "description": "Project start date",
+            "type": "string"
+          }
+        }
+      },
+      "RecurringPeriods": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/components/schemas/RecurringPeriod"
+        }
+      },
       "SimpleOrganization": {
         "type": "object",
         "properties": {
@@ -1068,7 +1138,13 @@
             "example": "Your Organization"
           },
           "permissions": {
-            "type": "string"
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "workspace_id": {
             "type": "integer",
@@ -1223,8 +1299,9 @@
             "example": 155392684
           },
           "task_id": {
+            "description": "Task ID. Can be null if task was not provided or project was later deleted",
             "type": [
-              "object",
+              "integer",
               "null"
             ]
           },
@@ -1261,9 +1338,10 @@
             }
           },
           "tag_ids": {
+            "description": "Tag IDs, null if tags were not provided or were later deleted",
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "integer"
             }
           },
           "duronly": {
@@ -1335,7 +1413,7 @@
           "user_avatar_url": {
             "type": "string",
             "format": "uri",
-            "example": "https://secure.gravatar.com/avatar/af0a4ad100669ddbc678eb40ba90459d?d=404&s=200"
+            "example": "https://secure.gravatar.com/avatar/00000000000000000000000000000000?d=404&s=200"
           },
           "integration_ext_id": {
             "$ref": "#/components/schemas/IntegrationExtID"
@@ -1345,6 +1423,37 @@
           },
           "integration_provider": {
             "$ref": "#/components/schemas/IntegrationProvider"
+          },
+          "client_id": {
+            "description": "The ID of the project's client.",
+            "type": "integer"
+          },
+          "task_name": {
+            "type": "string"
+          },
+          "task_active": {
+            "type": "boolean"
+          },
+          "tid": {
+            "description": "Task ID, legacy field",
+            "type": "integer"
+          },
+          "expense_ids": {
+            "description": "Work expenses",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "permissions": {
+            "description": "Permission list",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shared_with": {
+            "$ref": "#/components/schemas/EntryShares"
           }
         },
         "required": [
@@ -1478,7 +1587,7 @@
           },
           "trial_plan_id": {
             "type": [
-              "object",
+              "integer",
               "null"
             ]
           }
@@ -1543,7 +1652,7 @@
           "image_url": {
             "type": "string",
             "format": "uri",
-            "example": "https://secure.gravatar.com/avatar/af0a4ad100669ddbc678eb40ba90459d?d=404&s=200"
+            "example": "https://secure.gravatar.com/avatar/00000000000000000000000000000000?d=404&s=200"
           },
           "created_at": {
             "type": "string",
@@ -1557,7 +1666,7 @@
           },
           "openid_email": {
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
@@ -1659,7 +1768,7 @@
           "toggl_accounts_id": "WSBrE7LiQPJ7PKA7WnCAnk",
           "default_workspace_id": 2230580,
           "beginning_of_week": 1,
-          "image_url": "https://secure.gravatar.com/avatar/af0a4ad100669ddbc678eb40ba90459d?d=404&s=200",
+          "image_url": "https://secure.gravatar.com/avatar/00000000000000000000000000000000?d=404&s=200",
           "created_at": "2016-03-20T20:40:08.017845Z",
           "updated_at": "2024-11-26T17:13:54.850204Z",
           "openid_email": null,
@@ -1726,7 +1835,13 @@
           },
           "permissions": {
             "description": "List of authorization permissions for this client.",
-            "type": "string"
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "total_count": {
             "type": "integer",
@@ -1797,13 +1912,13 @@
           },
           "default_hourly_rate": {
             "type": [
-              "object",
+              "number",
               "null"
             ]
           },
           "rate_last_updated": {
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
@@ -1863,7 +1978,7 @@
           "api_token": {
             "type": "string",
             "format": "uuid",
-            "example": "831d9ff9f4bdebc4b33aeec85526a300"
+            "example": "00000000000000000000000000000000"
           },
           "at": {
             "type": "string",
@@ -1877,7 +1992,7 @@
           },
           "ical_url": {
             "type": "string",
-            "example": "/ical/workspace_user/4cbf3bdb29573494d335bee61b2c12a7"
+            "example": "/ical/workspace_user/00000000000000000000000000000000"
           },
           "ical_enabled": {
             "type": "boolean",
@@ -1901,7 +2016,7 @@
           },
           "working_hours_in_minutes": {
             "type": [
-              "object",
+              "integer",
               "null"
             ]
           },
@@ -1974,10 +2089,10 @@
           "reports_collapse": true,
           "rounding": 0,
           "rounding_minutes": 0,
-          "api_token": "831d9ff9f4bdebc4b33aeec85526a300",
+          "api_token": "00000000000000000000000000000000",
           "at": "2024-12-12T11:00:55+00:00",
           "logo_url": "https://assets.track.toggl.com/images/workspace.jpg",
-          "ical_url": "/ical/workspace_user/4cbf3bdb29573494d335bee61b2c12a7",
+          "ical_url": "/ical/workspace_user/00000000000000000000000000000000",
           "ical_enabled": true,
           "csv_upload": null,
           "subscription": null,
@@ -2016,10 +2131,10 @@
             "reports_collapse": true,
             "rounding": 0,
             "rounding_minutes": 0,
-            "api_token": "831d9ff9f4bdebc4b33aeec85526a300",
+            "api_token": "00000000000000000000000000000000",
             "at": "2024-12-12T11:00:55+00:00",
             "logo_url": "https://assets.track.toggl.com/images/workspace.jpg",
-            "ical_url": "/ical/workspace_user/4cbf3bdb29573494d335bee61b2c12a7",
+            "ical_url": "/ical/workspace_user/00000000000000000000000000000000",
             "ical_enabled": true,
             "csv_upload": null,
             "subscription": null,
@@ -2261,7 +2376,7 @@
               "toggl_accounts_id": "WSBrE7LiQPJ7PKA7WnCAnk",
               "default_workspace_id": 2230580,
               "beginning_of_week": 1,
-              "image_url": "https://secure.gravatar.com/avatar/af0a4ad100669ddbc678eb40ba90459d?d=404&s=200",
+              "image_url": "https://secure.gravatar.com/avatar/00000000000000000000000000000000?d=404&s=200",
               "created_at": "2016-03-20T20:40:08.017845Z",
               "updated_at": "2024-11-26T17:13:54.850204Z",
               "openid_email": null,
