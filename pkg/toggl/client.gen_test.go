@@ -1630,7 +1630,7 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.GetMe(t.Context(), &GetMeParams{
-			WithRelatedData: true,
+			WithRelatedData: new(true),
 		})
 
 		if got == nil {
@@ -1659,8 +1659,8 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{
-			Meta:           true,
-			IncludeSharing: true,
+			Meta:           new(true),
+			IncludeSharing: new(true),
 		})
 
 		if got == nil {
@@ -1695,7 +1695,7 @@ func TestClient_Interactions(t *testing.T) {
 	}
 
 	if out, err := c.GetMe(ctx, &GetMeParams{
-		WithRelatedData: true,
+		WithRelatedData: new(true),
 	}); err != nil {
 		t.Fatalf("GetMe: %v", err)
 	} else {
@@ -1703,7 +1703,7 @@ func TestClient_Interactions(t *testing.T) {
 	}
 
 	if _, err := c.GetMe(ctx, &GetMeParams{
-		WithRelatedData: true,
+		WithRelatedData: new(true),
 	}); err == nil {
 		t.Fatal("GetMe: expected error")
 	} else if _, ok := errors.AsType[*api.ErrorBody](err); !ok {

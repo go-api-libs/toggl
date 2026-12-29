@@ -27,7 +27,7 @@ func TestGetCurrentTimeEntry_TagsAndTask(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !slices.Equal(e.TagIDs, []int{13169096}) || e.TaskID != 7 || e.TaskName != "Draft" || len(e.SharedWith) != 1 {
+	if !slices.Equal(e.TagIDs, []int{13169096}) || e.TaskID == nil || *e.TaskID != 7 || e.TaskName != "Draft" || len(e.SharedWith) != 1 {
 		t.Errorf("got %+v", e)
 	}
 }

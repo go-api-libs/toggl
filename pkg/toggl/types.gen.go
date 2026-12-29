@@ -47,7 +47,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 // GetMeParams holds the query parameters for GetMe.
 type GetMeParams struct {
 	// Retrieve user related data (clients, projects, tasks, tags, workspaces, time entries, etc.)
-	WithRelatedData bool
+	WithRelatedData *bool
 }
 
 // ListTimeEntriesParams holds the query parameters for ListTimeEntries.
@@ -61,9 +61,9 @@ type ListTimeEntriesParams struct {
 	// Get entries with start time until the given time. To be used with start_date.
 	EndDate time.Time
 	// Should the response contain meta data such as `client_name`, `project_name`, `project_color`, `project_active`, `project_billable`, `user_name`, and `user_avatar_url`.
-	Meta bool
+	Meta *bool
 	// Include sharing details in the response
-	IncludeSharing bool
+	IncludeSharing *bool
 }
 
 // APIErrorString defines a model
@@ -212,31 +212,31 @@ type Project struct {
 	// Color
 	Color string `json:"color"`
 	// Whether the project is billable, premium feature
-	Billable bool `json:"billable"`
-	Template bool `json:"template"`
+	Billable *bool `json:"billable"`
+	Template *bool `json:"template"`
 	// Whether estimates are based on task hours, premium feature
-	AutoEstimates bool `json:"auto_estimates"`
+	AutoEstimates *bool `json:"auto_estimates"`
 	// RecurringPeriod
 	CurrentPeriod EventMetadata `json:"current_period,omitzero"`
 	// End date
 	EndDate civil.Date `json:"end_date,omitzero"`
 	// Estimated hours
-	EstimatedHours int `json:"estimated_hours"`
+	EstimatedHours *int `json:"estimated_hours"`
 	// Estimated seconds
-	EstimatedSeconds int     `json:"estimated_seconds"`
-	Rate             float64 `json:"rate"`
-	RateLastUpdated  string  `json:"rate_last_updated"`
+	EstimatedSeconds *int     `json:"estimated_seconds"`
+	Rate             *float64 `json:"rate"`
+	RateLastUpdated  string   `json:"rate_last_updated"`
 	// Currency, premium feature
 	Currency            string           `json:"currency"`
 	Recurring           bool             `json:"recurring"`
-	TemplateID          int              `json:"template_id"`
+	TemplateID          *int             `json:"template_id"`
 	RecurringParameters RecurringPeriods `json:"recurring_parameters"`
 	// Fixed fee, premium feature
-	FixedFee float64 `json:"fixed_fee"`
+	FixedFee *float64 `json:"fixed_fee"`
 	// Actual hours
-	ActualHours int `json:"actual_hours"`
+	ActualHours *int `json:"actual_hours"`
 	// Actual seconds
-	ActualSeconds     int        `json:"actual_seconds"`
+	ActualSeconds     *int       `json:"actual_seconds"`
 	TasksCount        struct{}   `json:"tasks_count,omitzero"`
 	CanTrackTime      bool       `json:"can_track_time"`
 	StartDate         civil.Date `json:"start_date"`
@@ -327,7 +327,7 @@ type TimeEntry struct {
 	WorkspaceID int `json:"workspace_id"`
 	ProjectID   int `json:"project_id"`
 	// Task ID. Can be null if task was not provided or project was later deleted
-	TaskID      int           `json:"task_id"`
+	TaskID      *int          `json:"task_id"`
 	Billable    bool          `json:"billable"`
 	Start       time.Time     `json:"start"`
 	Stop        time.Time     `json:"stop"`
@@ -405,7 +405,7 @@ type TrialInfo struct {
 	LastPricingPlanID int `json:"last_pricing_plan_id"`
 	// True, if neither the organization nor the owner has never had a trial before
 	CanHaveTrial bool `json:"can_have_trial"`
-	TrialPlanID  int  `json:"trial_plan_id"`
+	TrialPlanID  *int `json:"trial_plan_id"`
 }
 
 // UserWithRelated defines a model
@@ -479,7 +479,7 @@ type Workspace struct {
 	Role                        string    `json:"role"`
 	SuspendedAt                 string    `json:"suspended_at"`
 	ServerDeletedAt             struct{}  `json:"server_deleted_at"`
-	DefaultHourlyRate           float64   `json:"default_hourly_rate"`
+	DefaultHourlyRate           *float64  `json:"default_hourly_rate"`
 	RateLastUpdated             string    `json:"rate_last_updated"`
 	DefaultCurrency             string    `json:"default_currency"`
 	OnlyAdminsMayCreateProjects bool      `json:"only_admins_may_create_projects"`
@@ -502,7 +502,7 @@ type Workspace struct {
 	CsvUpload                   struct{}  `json:"csv_upload"`
 	Subscription                struct{}  `json:"subscription"`
 	HideStartEndTimes           bool      `json:"hide_start_end_times"`
-	WorkingHoursInMinutes       int       `json:"working_hours_in_minutes"`
+	WorkingHoursInMinutes       *int      `json:"working_hours_in_minutes"`
 	DisableTimesheetView        bool      `json:"disable_timesheet_view,omitzero"`
 	DisableApprovals            bool      `json:"disable_approvals,omitzero"`
 	DisableExpenses             bool      `json:"disable_expenses,omitzero"`
