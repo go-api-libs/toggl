@@ -42,7 +42,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("GetMe", func(t *testing.T) {
-		_, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: true})
+		_, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: new(true)})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -77,7 +77,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	})
 
 	t.Run("ListTimeEntries", func(t *testing.T) {
-		_, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: true, IncludeSharing: true})
+		_, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: new(true), IncludeSharing: new(true)})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -168,7 +168,7 @@ func TestFake_Answered(t *testing.T) {
 	}
 
 	t.Run("GetMe", func(t *testing.T) {
-		if _, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: true}); err != nil {
+		if _, err := c.GetMe(t.Context(), &GetMeParams{WithRelatedData: new(true)}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -198,7 +198,7 @@ func TestFake_Answered(t *testing.T) {
 	})
 
 	t.Run("ListTimeEntries", func(t *testing.T) {
-		if _, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: true, IncludeSharing: true}); err != nil {
+		if _, err := c.ListTimeEntries(t.Context(), &ListTimeEntriesParams{Since: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Before: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), StartDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), EndDate: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), Meta: new(true), IncludeSharing: new(true)}); err != nil {
 			t.Fatal(err)
 		}
 	})

@@ -128,8 +128,8 @@ func (c *Client) GetMe(ctx context.Context, params *GetMeParams) (*UserWithRelat
 	if params != nil {
 		q := make(url.Values, 1)
 
-		if params.WithRelatedData {
-			q["with_related_data"] = []string{strconv.FormatBool(params.WithRelatedData)}
+		if params.WithRelatedData != nil {
+			q["with_related_data"] = []string{strconv.FormatBool(*params.WithRelatedData)}
 		}
 
 		u.RawQuery = q.Encode()
@@ -448,12 +448,12 @@ func (c *Client) ListTimeEntries(ctx context.Context, params *ListTimeEntriesPar
 			q["end_date"] = []string{params.EndDate.Format(time.RFC3339)}
 		}
 
-		if params.Meta {
-			q["meta"] = []string{strconv.FormatBool(params.Meta)}
+		if params.Meta != nil {
+			q["meta"] = []string{strconv.FormatBool(*params.Meta)}
 		}
 
-		if params.IncludeSharing {
-			q["include_sharing"] = []string{strconv.FormatBool(params.IncludeSharing)}
+		if params.IncludeSharing != nil {
+			q["include_sharing"] = []string{strconv.FormatBool(*params.IncludeSharing)}
 		}
 
 		u.RawQuery = q.Encode()

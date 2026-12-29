@@ -366,7 +366,7 @@ func parseGetMeArgs(req *http.Request) (params GetMeParams, err error) {
 			return params, fmt.Errorf("invalid with_related_data: %w", err)
 		}
 
-		params.WithRelatedData = v
+		params.WithRelatedData = new(v)
 	}
 	return params, nil
 }
@@ -477,7 +477,7 @@ func parseListTimeEntriesArgs(req *http.Request) (params ListTimeEntriesParams, 
 			return params, fmt.Errorf("invalid meta: %w", err)
 		}
 
-		params.Meta = v
+		params.Meta = new(v)
 	}
 
 	if s := query.Get("include_sharing"); s != "" {
@@ -486,7 +486,7 @@ func parseListTimeEntriesArgs(req *http.Request) (params ListTimeEntriesParams, 
 			return params, fmt.Errorf("invalid include_sharing: %w", err)
 		}
 
-		params.IncludeSharing = v
+		params.IncludeSharing = new(v)
 	}
 	return params, nil
 }

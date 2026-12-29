@@ -39,7 +39,7 @@ func (c *Client) ListTimeEntriesInRange(ctx context.Context, start, end time.Tim
 	return c.ListTimeEntries(ctx, &ListTimeEntriesParams{
 		StartDate:      start,
 		EndDate:        end,
-		Meta:           true,
-		IncludeSharing: true,
+		Meta:           new(true),
+		IncludeSharing: new(true),
 	})
 }

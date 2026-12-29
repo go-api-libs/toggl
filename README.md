@@ -50,7 +50,7 @@ func main() {
 
 	ctx := context.Background()
 
-	userWithRelated, err := c.GetMe(ctx, &toggl.GetMeParams{WithRelatedData: true})
+	userWithRelated, err := c.GetMe(ctx, &toggl.GetMeParams{WithRelatedData: new(true)})
 	if err != nil {
 		panic(err)
 	}
@@ -177,8 +177,8 @@ func main() {
 	timeEntries, err := c.ListTimeEntries(ctx, &toggl.ListTimeEntriesParams{
 		StartDate:      time.Now().AddDate(0, 0, -7),
 		EndDate:        time.Now(),
-		IncludeSharing: true,
-		Meta:           true,
+		IncludeSharing: new(true),
+		Meta:           new(true),
 	})
 	if err != nil {
 		panic(err)
