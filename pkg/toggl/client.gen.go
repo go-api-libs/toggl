@@ -48,6 +48,8 @@ type Client struct {
 	record bool
 	// The file debug mode adds the calls it cannot decode to, defaultDebugFile if empty
 	debugFile string
+	// Fail on a member the specification does not know, as the tests do to hold the recordings to it
+	strict bool
 }
 
 // ClientOption configures a [Client].
@@ -137,6 +139,7 @@ func (c *Client) GetMe(ctx context.Context, params *GetMeParams) (*UserWithRelat
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -160,7 +163,7 @@ func (c *Client) GetMe(ctx context.Context, params *GetMeParams) (*UserWithRelat
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out UserWithRelated
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -198,6 +201,7 @@ func (c *Client) CreateTimeEntry(ctx context.Context, workspaceID int, body NewT
 	u := c.baseURL.JoinPath("workspaces", strconv.Itoa(workspaceID), "time_entries")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
@@ -225,7 +229,7 @@ func (c *Client) CreateTimeEntry(ctx context.Context, workspaceID int, body NewT
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out TimeEntry
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -240,7 +244,7 @@ func (c *Client) CreateTimeEntry(ctx context.Context, workspaceID int, body NewT
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out APIErrorString
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -262,6 +266,7 @@ func (c *Client) GetCurrentTimeEntry(ctx context.Context) (*TimeEntry, error) {
 	u := c.baseURL.JoinPath("me", "time_entries", "current")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -285,7 +290,7 @@ func (c *Client) GetCurrentTimeEntry(ctx context.Context) (*TimeEntry, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out TimeEntry
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -307,6 +312,7 @@ func (c *Client) UpdateTimeEntry(ctx context.Context, workspaceID int, timeEntry
 	u := c.baseURL.JoinPath("workspaces", strconv.Itoa(workspaceID), "time_entries", strconv.Itoa(timeEntryID))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
@@ -334,7 +340,7 @@ func (c *Client) UpdateTimeEntry(ctx context.Context, workspaceID int, timeEntry
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out TimeEntry
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -349,7 +355,7 @@ func (c *Client) UpdateTimeEntry(ctx context.Context, workspaceID int, timeEntry
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out APIErrorString
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -371,6 +377,7 @@ func (c *Client) StopTimeEntry(ctx context.Context, workspaceID int, timeEntryID
 	u := c.baseURL.JoinPath("workspaces", strconv.Itoa(workspaceID), "time_entries", strconv.Itoa(timeEntryID), "stop")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -394,7 +401,7 @@ func (c *Client) StopTimeEntry(ctx context.Context, workspaceID int, timeEntryID
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out TimeEntry
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -409,7 +416,7 @@ func (c *Client) StopTimeEntry(ctx context.Context, workspaceID int, timeEntryID
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out APIErrorString
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -461,6 +468,7 @@ func (c *Client) ListTimeEntries(ctx context.Context, params *ListTimeEntriesPar
 
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -484,7 +492,7 @@ func (c *Client) ListTimeEntries(ctx context.Context, params *ListTimeEntriesPar
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out TimeEntries
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -499,7 +507,7 @@ func (c *Client) ListTimeEntries(ctx context.Context, params *ListTimeEntriesPar
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out APIErrorString
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -521,6 +529,7 @@ func (c *Client) CreateOrganization(ctx context.Context, body NewOrganization) (
 	u := c.baseURL.JoinPath("organizations")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 			"Content-Type":  []string{"application/json"},
@@ -548,7 +557,7 @@ func (c *Client) CreateOrganization(ctx context.Context, body NewOrganization) (
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out SimpleOrganization
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -570,6 +579,7 @@ func (c *Client) ListOrganizations(ctx context.Context) (Organizations, error) {
 	u := c.baseURL.JoinPath("me", "organizations")
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -593,7 +603,7 @@ func (c *Client) ListOrganizations(ctx context.Context) (Organizations, error) {
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Organizations
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -615,6 +625,7 @@ func (c *Client) GetOrganization(ctx context.Context, organizationID int) (*Orga
 	u := c.baseURL.JoinPath("organizations", strconv.Itoa(organizationID))
 	req := (&http.Request{
 		Header: http.Header{
+			"Accept":        []string{"application/json"},
 			"Authorization": []string{c.basic},
 			"User-Agent":    []string{c.userAgent},
 		},
@@ -638,7 +649,7 @@ func (c *Client) GetOrganization(ctx context.Context, organizationID int) (*Orga
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Organization
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+			if err := json.UnmarshalRead(rsp.Body, &out, c.decodeOpts()); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
 				}
@@ -651,6 +662,16 @@ func (c *Client) GetOrganization(ctx context.Context, organizationID int) (*Orga
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
+}
+
+// decodeOpts are the options a response is decoded with. In debug mode they are strict, as what the specification does
+// not know is recorded; otherwise a member it does not know is ignored.
+func (c *Client) decodeOpts() json.Options {
+	if c.debug || c.strict {
+		return jsonOpts
+	}
+
+	return jsonOptsLenient
 }
 
 // do sends req and, in debug mode, records the call: to add it to the debug file right away with [WithRecording], or
